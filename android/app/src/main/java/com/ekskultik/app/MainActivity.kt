@@ -3,6 +3,7 @@ package com.ekskultik.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DownloadManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,10 +14,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
 import android.util.Base64
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -66,6 +69,7 @@ class MainActivity : AppCompatActivity() {
             if (result.resultCode == RESULT_OK) {
                 val data = result.data
                 val results = when {
+                    data?.data != null -> arrayOf(data.data!!)
                     data?.dataString != null -> arrayOf(Uri.parse(data.dataString))
                     data?.clipData != null -> {
                         val count = data.clipData!!.itemCount
@@ -159,6 +163,9 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             cookieManager.setAcceptThirdPartyCookies(binding.webView, true)
         }
+
+        // JavaScript bridge for blob/PDF/Excel downloads
+        binding.webView.addJavascriptInterface(BlobBridge(), "AndroidBlobBridge")
 
         // WebChromeClient: Handles loading progress, camera permissions, file pickers
         binding.webView.webChromeClient = object : WebChromeClient() {
@@ -283,8 +290,21 @@ class MainActivity : AppCompatActivity() {
     private fun handleDownload(url: String, contentDisposition: String, mimetype: String) {
         try {
             if (url.startsWith("data:")) {
-                // Handle base64 / blob downloads from jsPDF
                 saveBase64Download(url, mimetype)
+            } else if (url.startsWith("blob:")) {
+                val guessedName = URLUtilGuessFileName(url, contentDisposition, mimetype)
+                val js = """
+                    (function() {
+                        fetch('$url').then(function(res) { return res.blob(); }).then(function(blob) {
+                            var reader = new FileReader();
+                            reader.onloadend = function() {
+                                AndroidBlobBridge.saveBase64(reader.result, blob.type || '$mimetype', '$guessedName');
+                            };
+                            reader.readAsDataURL(blob);
+                        });
+                    })();
+                """.trimIndent()
+                binding.webView.evaluateJavascript(js, null)
             } else {
                 val request = DownloadManager.Request(Uri.parse(url)).apply {
                     setMimeType(mimetype)
@@ -307,22 +327,57 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveBase64Download(dataUri: String, mimeType: String) {
+    inner class BlobBridge {
+        @JavascriptInterface
+        fun saveBase64(dataUri: String, mimeType: String, suggestedName: String?) {
+            runOnUiThread {
+                saveBase64Download(dataUri, mimeType, suggestedName)
+            }
+        }
+    }
+
+    private fun saveBase64Download(dataUri: String, mimeType: String, suggestedName: String? = null) {
         try {
             val commaIdx = dataUri.indexOf(",")
             if (commaIdx == -1) return
             val base64Data = dataUri.substring(commaIdx + 1)
             val decodedBytes = Base64.decode(base64Data, Base64.DEFAULT)
 
-            val extension = if (mimeType.contains("pdf")) "pdf" else "bin"
-            val fileName = "LMS_EkskulTIK_${System.currentTimeMillis()}.$extension"
+            val extension = when {
+                mimeType.contains("pdf") -> "pdf"
+                mimeType.contains("png") -> "png"
+                mimeType.contains("jpeg") || mimeType.contains("jpg") -> "jpg"
+                mimeType.contains("spreadsheetml") || mimeType.contains("excel") -> "xlsx"
+                mimeType.contains("csv") -> "csv"
+                else -> "pdf"
+            }
+            val fileName = if (!suggestedName.isNullOrBlank() && !suggestedName.endsWith(".bin")) {
+                suggestedName
+            } else {
+                "LMS_EkskulTIK_${System.currentTimeMillis()}.$extension"
+            }
 
-            val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            val file = File(downloadsDir, fileName)
-
-            FileOutputStream(file).use { fos ->
-                fos.write(decodedBytes)
-                fos.flush()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                    put(MediaStore.Downloads.MIME_TYPE, mimeType.ifBlank { "application/octet-stream" })
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                if (uri != null) {
+                    contentResolver.openOutputStream(uri)?.use { os ->
+                        os.write(decodedBytes)
+                        os.flush()
+                    }
+                }
+            } else {
+                val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                if (!downloadsDir.exists()) downloadsDir.mkdirs()
+                val file = File(downloadsDir, fileName)
+                FileOutputStream(file).use { fos ->
+                    fos.write(decodedBytes)
+                    fos.flush()
+                }
             }
 
             Toast.makeText(this, "Tersimpan di Download/$fileName", Toast.LENGTH_LONG).show()

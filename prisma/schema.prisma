@@ -48,6 +48,7 @@ model Student {
   attendances     Attendance[]
   studentProgress StudentProgress[]
   quizAttempts    QuizAttempt[]
+  reportCards     ReportCard[]
   createdAt       DateTime          @default(now())
   lastActive      DateTime?
 }
@@ -103,4 +104,26 @@ model Announcement {
   title     String
   content   String
   createdAt DateTime @default(now())
+}
+
+model ReportCard {
+  id               String   @id @default(cuid())
+  studentId        String
+  student          Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  semester         String   @default("Semester Ganjil 2026/2027")
+  itemsJson        String   // JSON Array: [{ topic, jp, score, finalResult }]
+  totalHadir       Int      @default(0)
+  totalIzin        Int      @default(0)
+  totalAlpha       Int      @default(0)
+  attendancePct    Int      @default(0)
+  totalPoints      Int      @default(0)
+  activeTitle      String?
+  averageScore     Float    @default(0)
+  overallPredicate String   @default("A (Sangat Baik)")
+  teacherNote      String?
+  status           String   @default("PUBLISHED") // "DRAFT" | "PUBLISHED"
+  publishedAt      DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([studentId, semester])
 }

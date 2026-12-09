@@ -588,3 +588,139 @@ export async function updateAdminCredentials(newUsername?: string, newPassword?:
     });
   }
 }
+
+// 7. MANAJEMEN RAPOR PENILAIAN EKSKUL TIK
+export async function getReportCardsOverview(classFilter: string = "ALL", semester: string = "Semester Ganjil 2026/2027") {
+  await requireAdmin();
+
+  const whereStudent = classFilter !== "ALL" ? { classGroup: classFilter } : {};
+
+  const [students, resources] = await Promise.all([
+    prisma.student.findMany({
+      where: whereStudent,
+      orderBy: [{ classGroup: "asc" }, { name: "asc" }],
+      include: {
+        attendances: true,
+        reportCards: {
+          where: { semester },
+        },
+      },
+    }),
+    prisma.courseResource.findMany({
+      select: { id: true, title: true, category: true },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+
+  const studentRows = students.map((st) => {
+    const totalHadir = st.attendances.filter((a) => a.status === "Hadir").length;
+    const totalIzin = st.attendances.filter((a) => a.status === "Izin").length;
+    const totalAlpha = st.attendances.filter((a) => a.status === "Alpha").length;
+    const totalRecords = totalHadir + totalIzin + totalAlpha;
+    const attendancePct = totalRecords > 0 ? Math.round((totalHadir / totalRecords) * 100) : 0;
+
+    const existingReport = st.reportCards[0] || null;
+
+    return {
+      id: st.id,
+      name: st.name,
+      username: st.username,
+      studentCode: st.studentCode,
+      classGroup: st.classGroup,
+      points: st.points,
+      activeTitle: st.activeTitle,
+      totalHadir,
+      totalIzin,
+      totalAlpha,
+      attendancePct,
+      reportCard: existingReport,
+    };
+  });
+
+  return { students: studentRows, resources };
+}
+
+export async function upsertStudentReportCard(input: {
+  studentId: string;
+  semester: string;
+  items: Array<{ topic: string; jp: string; score: number; finalResult: string }>;
+  overallPredicate: string;
+  teacherNote?: string;
+  status?: "DRAFT" | "PUBLISHED";
+}) {
+  await requireAdmin();
+
+  const student = await prisma.student.findUnique({
+    where: { id: input.studentId },
+    include: { attendances: true },
+  });
+
+  if (!student) {
+    throw new Error("Data siswa tidak ditemukan");
+  }
+
+  const totalHadir = student.attendances.filter((a) => a.status === "Hadir").length;
+  const totalIzin = student.attendances.filter((a) => a.status === "Izin").length;
+  const totalAlpha = student.attendances.filter((a) => a.status === "Alpha").length;
+  const totalRecords = totalHadir + totalIzin + totalAlpha;
+  const attendancePct = totalRecords > 0 ? Math.round((totalHadir / totalRecords) * 100) : 0;
+
+  const validItems = input.items.filter((item) => item.topic.trim() !== "");
+  const avgScore =
+    validItems.length > 0
+      ? validItems.reduce((acc, item) => acc + (Number(item.score) || 0), 0) / validItems.length
+      : 0;
+
+  const report = await prisma.reportCard.upsert({
+    where: {
+      studentId_semester: {
+        studentId: student.id,
+        semester: input.semester,
+      },
+    },
+    update: {
+      itemsJson: JSON.stringify(validItems),
+      totalHadir,
+      totalIzin,
+      totalAlpha,
+      attendancePct,
+      totalPoints: student.points,
+      activeTitle: student.activeTitle,
+      averageScore: Math.round(avgScore * 10) / 10,
+      overallPredicate: input.overallPredicate,
+      teacherNote: input.teacherNote || "",
+      status: input.status || "PUBLISHED",
+      publishedAt: new Date(),
+    },
+    create: {
+      studentId: student.id,
+      semester: input.semester,
+      itemsJson: JSON.stringify(validItems),
+      totalHadir,
+      totalIzin,
+      totalAlpha,
+      attendancePct,
+      totalPoints: student.points,
+      activeTitle: student.activeTitle,
+      averageScore: Math.round(avgScore * 10) / 10,
+      overallPredicate: input.overallPredicate,
+      teacherNote: input.teacherNote || "",
+      status: input.status || "PUBLISHED",
+    },
+  });
+
+  revalidatePath("/admin/rapor");
+  revalidatePath("/student");
+  revalidatePath("/student/rapor");
+
+  return { success: true, report };
+}
+
+export async function deleteStudentReportCard(reportId: string) {
+  await requireAdmin();
+  await prisma.reportCard.delete({ where: { id: reportId } });
+  revalidatePath("/admin/rapor");
+  revalidatePath("/student");
+  revalidatePath("/student/rapor");
+  return { success: true };
+}

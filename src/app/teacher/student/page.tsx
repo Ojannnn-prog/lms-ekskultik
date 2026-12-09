@@ -7,7 +7,6 @@ import {
   Calendar,
   Printer,
   FileText,
-  Sparkles,
   Download,
 } from "lucide-react";
 import { useNotificationModal } from "@/providers/NotificationProvider";
@@ -152,7 +151,6 @@ export default function TeacherStudentAttendancePage() {
       <div className="bg-white p-6 rounded-2xl border border-[#dddddd] airbnb-shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 bg-[#f7f7f7] px-3 py-1 rounded-full mb-2 border border-[#ebebeb]">
-            <Sparkles className="w-3.5 h-3.5 text-[#ff385c]" />
             <span className="text-xs font-semibold text-[#222222]">
               {t('teacher.attendance_wib')}
             </span>

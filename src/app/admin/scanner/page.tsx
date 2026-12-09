@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Volume2,
-  Sparkles,
   UserCheck,
   Search,
   Camera,
@@ -217,7 +216,6 @@ export default function AdminScannerPage() {
       {/* Header */}
       <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#dddddd] airbnb-shadow-sm text-center">
         <div className="inline-flex items-center gap-1.5 bg-[#f7f7f7] px-3.5 py-1.5 rounded-full mb-3 border border-[#ebebeb]">
-          <Sparkles className="w-3.5 h-3.5 text-[#ff385c]" />
           <span className="text-xs font-semibold text-[#222222]">
             Modul Presensi KTA Digital
           </span>

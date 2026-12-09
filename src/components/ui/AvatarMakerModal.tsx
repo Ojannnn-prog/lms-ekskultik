@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Check, X, Palette } from "lucide-react";
+import { Check, X, Palette } from "lucide-react";
 import toast from "react-hot-toast";
 import NotificationModal from "@/components/ui/NotificationModal";
 import { useLanguage } from "@/providers/LanguageProvider";

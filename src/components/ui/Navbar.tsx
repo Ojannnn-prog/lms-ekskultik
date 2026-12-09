@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Sparkles, LogOut, BookOpen, Users, QrCode, Award, UserCheck, Menu, X, Settings } from "lucide-react";
+import { LayoutDashboard, Layers, FileText, LogOut, BookOpen, Users, QrCode, Award, UserCheck, Menu, X, Settings } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useNotificationModal } from "@/providers/NotificationProvider";
@@ -91,11 +91,12 @@ export default function Navbar({ user }: NavbarProps) {
   const getNavLinks = () => {
     if (user.role === "admin") {
       return [
-        { label: t("sidebar.admin.dashboard"), href: "/admin", icon: Sparkles },
+        { label: t("sidebar.admin.dashboard"), href: "/admin", icon: LayoutDashboard },
         { label: t("sidebar.admin.materials"), href: "/admin/resources", icon: BookOpen },
         { label: t("sidebar.admin.teachers"), href: "/admin/teacher", icon: UserCheck },
         { label: t("sidebar.admin.students"), href: "/admin/student", icon: Users },
         { label: t("sidebar.admin.scanner"), href: "/admin/scanner", icon: QrCode },
+        { label: t("sidebar.admin.reportCard"), href: "/admin/rapor", icon: FileText },
       ];
     }
     if (user.role === "teacher") {
@@ -106,9 +107,10 @@ export default function Navbar({ user }: NavbarProps) {
       ];
     }
     return [
-      { label: t("sidebar.student.dashboard"), href: "/student", icon: BookOpen },
-      { label: t("sidebar.student.courses"), href: "/student/course", icon: Sparkles },
+      { label: t("sidebar.student.dashboard"), href: "/student", icon: LayoutDashboard },
+      { label: t("sidebar.student.courses"), href: "/student/course", icon: Layers },
       { label: t("sidebar.student.gamification"), href: "/student/gamification", icon: Award },
+      { label: t("sidebar.student.reportCard"), href: "/student/rapor", icon: FileText },
     ];
   };
 

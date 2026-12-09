@@ -6,7 +6,6 @@ import {
   BookOpen,
   Users,
   Award,
-  Sparkles,
   CheckCircle2,
   HelpCircle,
   TrendingUp,
@@ -60,7 +59,6 @@ export default function TeacherDashboardPage() {
       <div className="bg-[#f7f7f7] border border-[#ebebeb] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 bg-white px-3 py-1 rounded-full mb-3 border border-[#dddddd] text-xs font-semibold text-[#222222]">
-            <Sparkles className="w-3.5 h-3.5 text-[#ff385c]" />
             <span>{t('teacher.coordinator_class')} {data?.classGroup}</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-[#222222] tracking-tight mb-2">

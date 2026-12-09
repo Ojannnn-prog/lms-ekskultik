@@ -300,6 +300,7 @@ export const dictionaries = {
         teachers: "Data Guru",
         scanner: "Scanner Kehadiran",
         materials: "Modul Materi",
+        reportCard: "Rapor Ekskul",
       },
       teacher: {
         dashboard: "Dasbor",
@@ -310,6 +311,7 @@ export const dictionaries = {
         dashboard: "Dasbor",
         courses: "Modul Belajar",
         gamification: "Peringkat & Gamifikasi",
+        reportCard: "Rapor Saya",
       },
     },
     admin: {
@@ -1093,6 +1095,7 @@ export const dictionaries = {
         teachers: "Teacher Data",
         scanner: "Attendance Scanner",
         materials: "Learning Modules",
+        reportCard: "Report Cards",
       },
       teacher: {
         dashboard: "Dashboard",
@@ -1103,6 +1106,7 @@ export const dictionaries = {
         dashboard: "Dashboard",
         courses: "Learning Modules",
         gamification: "Leaderboard & Gamification",
+        reportCard: "My Report Card",
       },
     },
     admin: {

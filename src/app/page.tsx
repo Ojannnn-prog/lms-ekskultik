@@ -15,12 +15,14 @@ import {
   ExternalLink,
   FileText,
   CreditCard,
-  Sparkles,
   Smartphone,
   Download,
   ShieldCheck,
   Camera,
   HardDrive,
+  Home,
+  Trophy,
+  User,
 } from "lucide-react";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { getPublicLeaderboard } from "@/app/actions";
@@ -29,6 +31,9 @@ export default function MasterLandingPage() {
   const { t, locale, setLocale } = useLanguage();
   const [leaderboard, setLeaderboard] = React.useState<any[]>([]);
   const [isLoadingLb, setIsLoadingLb] = React.useState(true);
+  const [activeMobileTab, setActiveMobileTab] = React.useState<
+    "home" | "notes" | "app" | "leaderboard"
+  >("home");
 
   React.useEffect(() => {
     getPublicLeaderboard().then(data => {
@@ -37,8 +42,33 @@ export default function MasterLandingPage() {
     });
   }, []);
 
+  React.useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY;
+      const appEl = document.getElementById("download-app");
+      const lbEl = document.getElementById("gamifikasi");
+      const notesEl = document.getElementById("pendaftaran-ekskul");
+
+      if (appEl && y + 320 >= appEl.offsetTop) {
+        setActiveMobileTab("app");
+      } else if (lbEl && y + 320 >= lbEl.offsetTop) {
+        setActiveMobileTab("leaderboard");
+      } else if (notesEl && y + 260 >= notesEl.offsetTop) {
+        setActiveMobileTab("notes");
+      } else {
+        setActiveMobileTab("home");
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-white text-[#222222] font-sans selection:bg-[#ff385c] selection:text-white overflow-x-hidden">
+    <div
+      id="top"
+      className="min-h-screen bg-white text-[#222222] font-sans selection:bg-[#ff385c] selection:text-white overflow-x-hidden pb-24 md:pb-0"
+    >
       {/* NAVBAR LANDING PAGE */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#dddddd] transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
@@ -228,7 +258,6 @@ export default function MasterLandingPage() {
             {/* KONTEN PENDAFTARAN (KANAN) */}
             <div className="lg:col-span-5 space-y-6">
               <div className="inline-flex items-center gap-2 bg-[#fff8f6] text-[#ff385c] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border border-[#ff385c]/20">
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>{t("landing.registration.badge")}</span>
               </div>
 
@@ -802,6 +831,96 @@ export default function MasterLandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* MOBILE CURVED BOTTOM NAVBAR */}
+      <nav
+        aria-label="Navigasi Mobile"
+        className="md:hidden fixed bottom-2 inset-x-3 z-50 h-16 select-none"
+      >
+        <div className="relative w-full h-full flex items-center drop-shadow-[0_10px_25px_rgba(0,0,0,0.22)]">
+          {/* Kiri Bar Gelap */}
+          <div className="flex-1 h-16 bg-[#181A1F] rounded-l-[24px] flex items-center justify-around pl-2 pr-1">
+            <a
+              href="#top"
+              onClick={() => setActiveMobileTab("home")}
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 transition-colors ${
+                activeMobileTab === "home"
+                  ? "text-[#ff385c]"
+                  : "text-gray-400 hover:text-white"
+              }`}
+              title="Beranda"
+            >
+              <Home className="w-5 h-5" strokeWidth={2.2} />
+              <span className="text-[10px] font-bold tracking-tight">Home</span>
+            </a>
+
+            <a
+              href="#pendaftaran-ekskul"
+              onClick={() => setActiveMobileTab("notes")}
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 transition-colors ${
+                activeMobileTab === "notes"
+                  ? "text-[#ff385c]"
+                  : "text-gray-400 hover:text-white"
+              }`}
+              title="Fitur & Penjelasan Aplikasi"
+            >
+              <FileText className="w-5 h-5" strokeWidth={2.2} />
+              <span className="text-[10px] font-bold tracking-tight">Fitur</span>
+            </a>
+          </div>
+
+          {/* Lekukan Tengah (SVG Curved Notch) + Center Floating Button */}
+          <div className="relative w-[104px] h-16 shrink-0">
+            <svg
+              viewBox="0 0 104 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-full h-full block"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0 0 C16 0 20 2 24 14 C29 28 38 38 52 38 C66 38 75 28 80 14 C84 2 88 0 104 0 L104 64 L0 64 Z"
+                fill="#181A1F"
+              />
+            </svg>
+
+            <a
+              href="#download-app"
+              onClick={() => setActiveMobileTab("app")}
+              className="absolute -top-6 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-[#ff385c] to-[#e00b41] text-white flex items-center justify-center shadow-lg shadow-[#ff385c]/40 ring-4 ring-white/10 active:scale-95 transition-transform"
+              title="Unduh Aplikasi Android"
+            >
+              <Smartphone className="w-6 h-6" strokeWidth={2.2} />
+            </a>
+          </div>
+
+          {/* Kanan Bar Gelap */}
+          <div className="flex-1 h-16 bg-[#181A1F] rounded-r-[24px] flex items-center justify-around pr-2 pl-1">
+            <a
+              href="#gamifikasi"
+              onClick={() => setActiveMobileTab("leaderboard")}
+              className={`flex flex-col items-center justify-center gap-1 py-1 px-2 transition-colors ${
+                activeMobileTab === "leaderboard"
+                  ? "text-[#ff385c]"
+                  : "text-gray-400 hover:text-white"
+              }`}
+              title="Leaderboard"
+            >
+              <Trophy className="w-5 h-5" strokeWidth={2.2} />
+              <span className="text-[10px] font-bold tracking-tight">Rank</span>
+            </a>
+
+            <Link
+              href="/login"
+              className="flex flex-col items-center justify-center gap-1 py-1 px-2 text-gray-400 hover:text-white transition-colors"
+              title="Masuk Portal"
+            >
+              <User className="w-5 h-5" strokeWidth={2.2} />
+              <span className="text-[10px] font-bold tracking-tight">Masuk</span>
+            </Link>
+          </div>
+        </div>
+      </nav>
     </div>
   );
 }

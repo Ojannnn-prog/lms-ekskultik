@@ -18,7 +18,7 @@ export async function getStudentDashboardData() {
   const user = await requireStudent();
   const { startOfDay, endOfDay } = getTodayWIBRange();
 
-  const [student, todayAtt, announcements, totalResources, completedProgress] =
+  const [student, todayAtt, announcements, totalResources, completedProgress, latestPublishedReport] =
     await Promise.all([
       prisma.student.findUnique({
         where: { id: user.id },
@@ -43,6 +43,13 @@ export async function getStudentDashboardData() {
           completed: true,
         },
       }),
+      prisma.reportCard.findFirst({
+        where: {
+          studentId: user.id,
+          status: "PUBLISHED",
+        },
+        orderBy: { publishedAt: "desc" },
+      }),
     ]);
 
   if (!student) throw new Error("Akun siswa tidak ditemukan");
@@ -51,6 +58,7 @@ export async function getStudentDashboardData() {
     student,
     todayStatus: todayAtt ? todayAtt.status : "Belum Absen",
     announcements,
+    latestPublishedReport,
     progressStats: {
       totalResources,
       completedCount: completedProgress,
@@ -383,5 +391,46 @@ export async function markCourseCompleted(resourceId: string) {
     alreadyCompleted: false,
     pointsEarned,
     newTitleUnlocked,
+  };
+}
+
+// 7. RAPOR PENILAIAN EKSKUL TIK MILIK SISWA
+export async function getStudentReportCards() {
+  const user = await requireStudent();
+
+  const [student, reports, attendances] = await Promise.all([
+    prisma.student.findUnique({
+      where: { id: user.id },
+      select: {
+        id: true,
+        name: true,
+        studentCode: true,
+        classGroup: true,
+        points: true,
+        activeTitle: true,
+      },
+    }),
+    prisma.reportCard.findMany({
+      where: {
+        studentId: user.id,
+        status: "PUBLISHED",
+      },
+      orderBy: { publishedAt: "desc" },
+    }),
+    prisma.attendance.findMany({
+      where: { studentId: user.id },
+    }),
+  ]);
+
+  if (!student) throw new Error("Akun siswa tidak ditemukan");
+
+  const totalHadir = attendances.filter((a) => a.status === "Hadir").length;
+  const totalIzin = attendances.filter((a) => a.status === "Izin").length;
+  const totalAlpha = attendances.filter((a) => a.status === "Alpha").length;
+
+  return {
+    student,
+    liveAttendance: { totalHadir, totalIzin, totalAlpha },
+    reports,
   };
 }

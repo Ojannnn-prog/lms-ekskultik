@@ -8,7 +8,6 @@ import {
   EyeOff,
   Lock,
   User,
-  Sparkles,
   BookOpen,
   QrCode,
   ArrowLeft,
@@ -125,7 +124,6 @@ export default function LoginPage() {
       {/* Brand Header */}
       <div className="max-w-md w-full text-center mb-8">
         <div className="inline-flex items-center gap-2 bg-[#f7f7f7] px-4 py-1.5 rounded-full mb-4 border border-[#ebebeb]">
-          <Sparkles className="w-4 h-4 text-[#ff385c]" />
           <span className="text-xs font-semibold text-[#222222] uppercase tracking-wider">
             SDN 231 Sukaasih
           </span>
@@ -142,7 +140,7 @@ export default function LoginPage() {
       <div className="relative z-10 w-full max-w-[420px] bg-white rounded-[2rem] shadow-2xl p-8 sm:p-10 border border-[#dddddd]">
         <div className="mb-8 text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#fff8f6] mb-4 border border-[#ff385c]/20">
-            <Sparkles className="w-8 h-8 text-[#ff385c]" />
+            <Lock className="w-7 h-7 text-[#ff385c]" />
           </div>
           <h2 className="text-2xl font-bold text-[#222222] mb-1">
             {t("login.title")}

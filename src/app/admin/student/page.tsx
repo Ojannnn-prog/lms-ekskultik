@@ -8,7 +8,6 @@ import {
   Trash2,
   Edit,
   QrCode,
-  Sparkles,
   Download,
   Upload,
   CheckSquare,
@@ -479,7 +478,6 @@ export default function AdminStudentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-[#dddddd] airbnb-shadow-sm overflow-hidden">
         <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-1.5 bg-[#f7f7f7] px-3 py-1 rounded-full mb-2 border border-[#ebebeb]">
-            <Sparkles className="w-3.5 h-3.5 text-[#ff385c]" />
             <span className="text-xs font-semibold text-[#222222]">
               {t("admin.student.pageTitle")}
             </span>

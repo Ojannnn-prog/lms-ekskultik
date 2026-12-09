@@ -6,13 +6,14 @@ import {
   BookOpen,
   QrCode,
   Award,
-  Sparkles,
   CheckCircle2,
   Calendar,
   AlertCircle,
   TrendingUp,
   ArrowRight,
   Gamepad2,
+  FileText,
+  Download,
 } from "lucide-react";
 import { useNotificationModal } from "@/providers/NotificationProvider";
 import StudentQRCardModal from "@/components/ui/StudentQRCardModal";
@@ -45,6 +46,12 @@ export default function StudentDashboardPage() {
     student: StudentData;
     todayStatus: string;
     announcements: AnnouncementItem[];
+    latestPublishedReport?: {
+      id: string;
+      semester: string;
+      averageScore: number;
+      overallPredicate: string;
+    } | null;
     progressStats: {
       totalResources: number;
       completedCount: number;
@@ -90,7 +97,6 @@ export default function StudentDashboardPage() {
       <div className="bg-[#f7f7f7] border border-[#ebebeb] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 bg-white px-3 py-1 rounded-full mb-3 border border-[#dddddd] text-xs font-semibold text-[#222222]">
-            <Sparkles className="w-3.5 h-3.5 text-[#ff385c]" />
             <span>{t("student.studentEkskulClass", { class: student?.classGroup || "" })}</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-[#222222] tracking-tight mb-2">
@@ -112,6 +118,40 @@ export default function StudentDashboardPage() {
           </button>
         </div>
       </div>
+
+      {/* Himbauan Rapor Penilaian Ekskul TIK (Muncul otomatis jika rapor telah diterbitkan) */}
+      {data?.latestPublishedReport && (
+        <div className="bg-gradient-to-r from-[#fff8f6] via-white to-[#fff8f6] border-2 border-[#ff385c]/40 rounded-2xl p-5 sm:p-6 airbnb-shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#ff385c] text-white flex items-center justify-center shrink-0 shadow-md">
+              <FileText className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ff385c] bg-white px-2.5 py-0.5 rounded-full border border-[#ff385c]/30 mb-1">
+                {data.latestPublishedReport.semester}
+              </span>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#222222]">
+                Pemberitahuan Rapot penilaian ekskul TIK
+              </h2>
+              <p className="text-xs sm:text-sm text-[#6a6a6a] mt-0.5">
+                Rapor hasil belajar Ananda sudah tersedia (Nilai Rata-Rata:{" "}
+                <strong className="text-[#222222]">
+                  {data.latestPublishedReport.averageScore.toFixed(1)}
+                </strong>{" "}
+                • {data.latestPublishedReport.overallPredicate}). Silakan lihat bersama Orang Tua dan unduh PDF A4.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/student/rapor"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#ff385c] hover:bg-[#e00b41] text-white font-bold text-sm px-6 py-3.5 rounded-xl transition-colors airbnb-shadow-sm whitespace-nowrap shrink-0"
+          >
+            <Download className="w-4 h-4" />
+            <span>Lihat &amp; Unduh Rapor</span>
+          </Link>
+        </div>
+      )}
 
       {/* Grid Statistik Siswa */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">

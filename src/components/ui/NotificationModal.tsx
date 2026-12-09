@@ -6,7 +6,7 @@ import {
   AlertCircle,
   Trophy,
   Award,
-  Sparkles,
+  Info,
   HelpCircle,
   X,
   ArrowRight,
@@ -113,7 +113,7 @@ export default function NotificationModal({
       default:
         return {
           bgIcon: "bg-gradient-to-br from-blue-500 to-indigo-600 text-white",
-          icon: <Sparkles className="w-7 h-7" />,
+          icon: <Info className="w-7 h-7" />,
           badgeBg: "bg-blue-50 border-blue-200 text-blue-800",
           primaryBtn:
             "bg-gradient-to-r from-[#222222] to-[#333333] hover:from-[#000000] hover:to-[#222222] text-white",

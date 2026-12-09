@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { QrCode, Download, Printer, X, Award, Sparkles } from "lucide-react";
+import { QrCode, Download, Printer, X, Award } from "lucide-react";
 import QRCode from "qrcode";
 import toast from "react-hot-toast";
 import { useLanguage } from "@/providers/LanguageProvider";
